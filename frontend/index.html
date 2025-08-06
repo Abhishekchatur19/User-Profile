@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Name Saver</title>
+</head>
+<body>
+    <h1>Enter Your Name</h1>
+    <input type="text" id="nameInput" placeholder="Your name" />
+    <button onclick="saveName()">Save</button>
+
+    <h2>Saved Names</h2>
+    <ul id="nameList"></ul>
+
+    <script>
+        const backendURL = 'http://localhost:5000';
+
+        async function saveName() {
+            const name = document.getElementById('nameInput').value;
+            if (!name) return alert('Please enter a name.');
+
+            const res = await fetch(`${backendURL}/api/save-name`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                loadNames();
+                document.getElementById('nameInput').value = '';
+            } else {
+                alert(data.message);
+            }
+        }
+
+        async function loadNames() {
+            const res = await fetch(`${backendURL}/api/names`);
+            const data = await res.json();
+            const nameList = document.getElementById('nameList');
+            nameList.innerHTML = '';
+            data.names.forEach(name => {
+                const li = document.createElement('li');
+                li.textContent = name;
+                nameList.appendChild(li);
+            });
+        }
+
+        window.onload = loadNames;
+    </script>
+</body>
+</html>
